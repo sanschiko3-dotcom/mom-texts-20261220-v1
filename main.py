@@ -1,13 +1,12 @@
 """Mom Just Learned to Text: one line, at most 120 characters.
 
-Candidates weighed against the judge's order (real mom texture first,
-then the laugh): an all-caps "THIS IS MOM, I AM TEXTING" announcement,
-a plea to make the letters small again after shouting at Dad all
-morning, and a secret meant for one kid landing in the family group
-chat. The group-chat reveal wins: it stacks three recognisable mom
-tells in one breath (caps lock she cannot switch off, a confession
-about the favorite child, and signing her own text "LOVE MOM"), and
-the punch lands in the brother replying. Every word earns its place.
+Revised after the competition opened, weighing the same candidates
+against real mom texture first and the laugh second. The all-caps
+announcement and the small-letters plea each carry one joke; the
+family-group-chat reveal stacks three recognisable tells in a single
+breath: caps lock she cannot switch off, a favorite-child confession
+meant for one kid, and signing her own text "LOVE, MOM". The brother
+replying is the punchline, so no word is spent setting it up twice.
 """
 
 import os
@@ -15,6 +14,7 @@ from pathlib import Path
 
 MAX_CHARS = 120
 
+# The entry itself: one breath, three mom tells, brother as punchline.
 TEXT = (
     "DONT TELL YOUR BROTHER YOURE MY FAVORITE. WHY IS HE REPLYING?? "
     "IS THIS THE FAMILY CHAT. LOVE, MOM"
@@ -22,32 +22,29 @@ TEXT = (
 
 
 def validate(text: str, max_chars: int) -> str:
-    """Guard the contest constraints before anything is written."""
+    """Fail loudly if the line breaks any contest constraint."""
+    if not text or text != text.strip():
+        raise ValueError("entry must be non-empty, no outer whitespace")
     if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if text != text.strip() or not text:
-        raise ValueError("entry must be non-empty with no outer whitespace")
+        raise ValueError("entry must stay on a single line")
     if len(text) > max_chars:
         raise ValueError(f"entry is {len(text)} chars, cap is {max_chars}")
     return text
 
 
-validate(TEXT, MAX_CHARS)
-
-
 def write_entry(output_dir: Path, text: str) -> Path:
-    """Write the one-line entry as UTF-8 with no trailing newline."""
+    """Write entry.txt as UTF-8, exactly the line, no trailing newline."""
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "entry.txt"
-    with target.open("w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
+    target.write_text(text, encoding="utf-8", newline="")
     return target
 
 
-def main():
+def main() -> None:
+    line = validate(TEXT, MAX_CHARS)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
-    target = write_entry(output_dir, TEXT)
-    print(f"wrote {len(TEXT)} characters to {target}")
+    target = write_entry(output_dir, line)
+    print(f"wrote {len(line)} characters to {target}")
 
 
 if __name__ == "__main__":
